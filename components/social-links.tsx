@@ -2,7 +2,6 @@ import { ArrowUpRight } from "lucide-react"
 
 export const socialLinks = [
   { name: "GitHub", handle: "@FranMBeron", href: "https://github.com/FranMBeron" },
-  { name: "X", handle: "@BFranROCK", href: "https://x.com/BFranROCK" },
   {
     name: "LinkedIn",
     handle: "in/francisco-mateo-beron",
