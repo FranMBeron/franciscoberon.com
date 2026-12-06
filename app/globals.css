@@ -3,87 +3,121 @@
 @tailwind utilities;
 
 @layer base {
+  /* Palette pulled from the window photo: slate roofs, cream plaster,
+     and the copper gutter as the single accent. Dark only. */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --background: 13 15 18;
+    --surface: 22 25 29;
+    --foreground: 236 231 221;
+    --muted: 160 154 143;
+    --faint: 104 101 95;
+    --accent: 205 145 102;
+    color-scheme: dark;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
-}
 
-@layer base {
-  * {
-    @apply border-border;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-serif text-foreground antialiased;
+    font-feature-settings: "kern", "liga", "onum";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.35);
+    color: rgb(var(--foreground));
+  }
+
+  :focus-visible {
+    outline: 1px solid rgb(var(--accent));
+    outline-offset: 4px;
   }
 }
 
-/* Custom styles for blog content */
-.prose h2 {
-  color: #111827; /* text-gray-900 */
-  margin-top: 2rem;
-  margin-bottom: 1rem;
-  font-weight: 600;
-}
+@layer components {
+  /* Fine film grain over the whole page; keeps the flat dark from feeling digital. */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 
-.prose p {
-  color: #374151; /* text-gray-700 */
-  margin-bottom: 1.5rem;
-}
+  .label {
+    @apply font-mono text-[0.68rem] uppercase tracking-label text-muted;
+  }
 
-.prose ul,
-.prose ol {
-  color: #374151; /* text-gray-700 */
-  margin-top: 1rem;
-  margin-bottom: 1.5rem;
-}
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.1, 1), color 0.3s;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
 
-.prose li {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.prose strong {
-  color: #111827; /* text-gray-900 */
-  font-weight: 600;
+  /* Long-form article body, on top of @tailwindcss/typography */
+  .article-body {
+    --tw-prose-body: rgb(var(--foreground) / 0.86);
+    --tw-prose-headings: rgb(var(--foreground));
+    --tw-prose-lead: rgb(var(--muted));
+    --tw-prose-links: rgb(var(--accent));
+    --tw-prose-bold: rgb(var(--foreground));
+    --tw-prose-counters: rgb(var(--faint));
+    --tw-prose-bullets: rgb(var(--faint));
+    --tw-prose-hr: rgb(var(--foreground) / 0.12);
+    --tw-prose-quotes: rgb(var(--foreground));
+    --tw-prose-quote-borders: rgb(var(--accent) / 0.6);
+    --tw-prose-captions: rgb(var(--muted));
+    --tw-prose-code: rgb(var(--foreground));
+    --tw-prose-pre-code: rgb(var(--foreground) / 0.9);
+    --tw-prose-pre-bg: rgb(var(--surface));
+    --tw-prose-th-borders: rgb(var(--foreground) / 0.2);
+    --tw-prose-td-borders: rgb(var(--foreground) / 0.1);
+  }
+  .article-body :where(h1, h2, h3, h4) {
+    @apply font-display font-normal tracking-tight;
+  }
+  .article-body :where(h2) {
+    font-size: 2rem;
+  }
+  .article-body :where(a) {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .article-body :where(blockquote) {
+    @apply font-display text-[1.35em] not-italic leading-snug;
+  }
+  .article-body :where(code):not(:where(pre *)) {
+    @apply rounded bg-surface px-1.5 py-0.5 font-mono text-[0.85em] font-normal;
+  }
+  .article-body :where(code):not(:where(pre *))::before,
+  .article-body :where(code):not(:where(pre *))::after {
+    content: none;
+  }
+  .article-body :where(pre) {
+    @apply rounded-none border border-border font-mono;
+  }
 }
