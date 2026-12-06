@@ -1,18 +1,23 @@
 import type { Metadata, Viewport } from "next"
-import { IBM_Plex_Mono, Instrument_Serif, Newsreader } from "next/font/google"
+import localFont from "next/font/local"
+import { IBM_Plex_Mono, Piazzolla } from "next/font/google"
 import { getDictionary, locales, toLocale } from "@/lib/i18n"
 import { shareImage, siteOpenGraph } from "@/lib/share"
 import "../globals.css"
 
-const display = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+/** Boska (Indian Type Foundry, ITF Free Font License), self-hosted from app/fonts/boska. */
+const boska = localFont({
+  src: [
+    { path: "../fonts/boska/Boska-Light.woff2", weight: "300", style: "normal" },
+    { path: "../fonts/boska/Boska-LightItalic.woff2", weight: "300", style: "italic" },
+    { path: "../fonts/boska/Boska-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/boska/Boska-Italic.woff2", weight: "400", style: "italic" },
+  ],
   variable: "--font-display",
   display: "swap",
 })
 
-const serif = Newsreader({
+const serif = Piazzolla({
   subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["opsz"],
@@ -73,7 +78,7 @@ export default async function RootLayout({ children, params }: Props & { childre
   const lang = toLocale((await params)?.lang ?? "")
 
   return (
-    <html lang={lang} className={`${display.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang={lang} className={`${boska.variable} ${serif.variable} ${mono.variable}`}>
       <body className="grain min-h-screen">{children}</body>
     </html>
   )

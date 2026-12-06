@@ -7,7 +7,7 @@ export default function SiteHeader({ lang, hrefs }: { lang: Locale; hrefs: Recor
   const t = getDictionary(lang)
   return (
     <header className="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-7 sm:px-10">
-      <Link href={localePath(lang, "/")} className="group font-display text-[1.45rem] leading-none text-foreground">
+      <Link href={localePath(lang, "/")} className="group font-display text-[1.35rem] leading-none text-foreground">
         Francisco <span className="italic text-foreground/60 transition-colors group-hover:text-foreground">Beron</span>
       </Link>
       <div className="flex items-center gap-6 sm:gap-8">

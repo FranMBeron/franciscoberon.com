@@ -20,7 +20,7 @@ export default function SocialLinks() {
             rel="noopener noreferrer"
             className="group flex items-baseline justify-between gap-6 py-5 transition-colors"
           >
-            <span className="font-display text-3xl text-foreground transition-transform duration-500 ease-out group-hover:translate-x-2 sm:text-4xl">
+            <span className="font-display text-[1.75rem] text-foreground transition-transform duration-500 ease-out group-hover:translate-x-2 sm:text-4xl">
               {link.name}
             </span>
             <span className="flex min-w-0 items-center gap-2 font-mono text-xs text-faint transition-colors duration-300 group-hover:text-accent">

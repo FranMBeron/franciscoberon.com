@@ -69,7 +69,7 @@ export default async function ArticlePage({ params }: Props) {
           </Link>
 
           <header className="mt-10 border-b border-border pb-10">
-            <h1 className="animate-rise font-display text-[clamp(2.75rem,8vw,4.5rem)] leading-[0.98] tracking-[-0.01em] text-foreground">
+            <h1 className="animate-rise font-display text-[clamp(2.4rem,7vw,3.9rem)] font-light leading-[1.04] tracking-[-0.015em] text-foreground">
               {article.title}
             </h1>
             {article.excerpt && (

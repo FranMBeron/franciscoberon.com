@@ -31,7 +31,7 @@ export default async function ArticlesPage({ params }: Props) {
       <SiteHeader lang={lang} hrefs={{ en: localePath("en", "/articles"), es: localePath("es", "/articles") }} />
       <main className="mx-auto max-w-5xl px-6 sm:px-10">
         <div className="pb-10 pt-14 sm:pt-20">
-          <h1 className="animate-rise font-display text-[clamp(4rem,14vw,8.5rem)] leading-[0.85] tracking-[-0.02em] text-foreground">
+          <h1 className="animate-rise font-display text-[clamp(3.5rem,13vw,7.5rem)] font-light leading-[0.9] tracking-[-0.025em] text-foreground">
             {t.articles.heading}
           </h1>
           <p className="mt-6 animate-rise font-mono text-[0.75rem] uppercase tracking-label text-muted [animation-delay:120ms]">
@@ -54,7 +54,7 @@ export default async function ArticlesPage({ params }: Props) {
             >
               <h2
                 id={`year-${group.year}`}
-                className="font-display text-[3.25rem] leading-none text-faint lg:sticky lg:top-10 lg:self-start lg:text-[4.5rem]"
+                className="font-display text-[2.85rem] font-light leading-none tracking-[-0.01em] text-faint lg:sticky lg:top-10 lg:self-start lg:text-[3.9rem]"
               >
                 {group.year}
               </h2>
@@ -75,11 +75,11 @@ export default async function ArticlesPage({ params }: Props) {
 function EmptyState({ t }: { t: Dictionary }) {
   return (
     <div className="grid gap-y-6 py-16 sm:py-24 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-x-10">
-      <span aria-hidden className="font-display text-[3.25rem] leading-none text-faint/50 lg:text-[4.5rem]">
+      <span aria-hidden className="font-display text-[2.85rem] font-light leading-none tracking-[-0.01em] text-faint/50 lg:text-[3.9rem]">
         {new Date().getFullYear()}
       </span>
       <div className="max-w-md border-l border-accent/50 pl-6">
-        <p className="font-display text-[2rem] italic leading-tight text-foreground/80">
+        <p className="font-display text-[1.75rem] italic leading-tight text-foreground/80">
           {t.articles.emptyTitle}
         </p>
         <p className="mt-4 text-[1.05rem] leading-relaxed text-muted">

@@ -68,7 +68,7 @@ export default function SectionIndex({
       )}
     >
       <p className="label hidden pb-5 lg:block">{heading}</p>
-      <ol className="flex gap-5 overflow-x-auto sm:gap-7 py-3.5 [scrollbar-width:none] lg:flex-col lg:gap-1 lg:overflow-visible lg:py-0">
+      <ol className="flex gap-4 overflow-x-auto sm:gap-7 py-3.5 [scrollbar-width:none] lg:flex-col lg:gap-1 lg:overflow-visible lg:py-0">
         {items.map((item, i) => {
           const isActive = item.id === active
           return (
@@ -78,7 +78,7 @@ export default function SectionIndex({
                 onClick={() => setActive(item.id)}
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "group relative flex items-center gap-3 py-1 text-[0.95rem] transition-colors duration-300",
+                  "group relative flex items-center gap-3 py-1 text-[0.9rem] transition-colors lg:text-[0.95rem] duration-300",
                   isActive ? "text-foreground" : "text-faint hover:text-muted",
                 )}
               >

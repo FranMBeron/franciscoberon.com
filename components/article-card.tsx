@@ -55,7 +55,7 @@ export default function ArticleCard({ article, lang }: { article: ArticleMeta; l
           {t.articles.onlyIn}
         </p>
       )}
-      <h3 lang={foreign ? article.lang : undefined} className="font-display text-[1.75rem] leading-[1.1] text-foreground">
+      <h3 lang={foreign ? article.lang : undefined} className="font-display text-[1.6rem] leading-[1.15] text-foreground">
         <Link
           href={localePath(article.lang, `/articles/${article.slug}`)}
           hrefLang={foreign ? article.lang : undefined}

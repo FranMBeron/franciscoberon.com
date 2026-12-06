@@ -36,7 +36,7 @@ export default async function Home({ params }: Props) {
       <Cover lang={lang} t={t} />
 
       <main className="relative lg:ml-[46vw]">
-        <div className="mx-auto grid max-w-[60rem] grid-cols-[minmax(0,1fr)] px-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_9.5rem] lg:gap-x-10 lg:px-12 xl:gap-x-14 xl:px-16">
+        <div className="mx-auto grid max-w-[60rem] grid-cols-[minmax(0,1fr)] px-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_10.5rem] lg:gap-x-10 lg:px-12 xl:gap-x-14 xl:px-16">
           <SectionIndex items={sections} heading={t.index.heading} ariaLabel={t.index.ariaLabel} />
 
           <div className="lg:col-start-1 lg:row-start-1">
@@ -120,7 +120,7 @@ function Cover({ lang, t }: { lang: Locale; t: Dictionary }) {
       />
 
       <div className="absolute inset-x-0 bottom-0 px-6 pb-10 sm:px-10 sm:pb-12 lg:px-12 lg:pb-14 xl:px-16 xl:pb-16">
-        <h1 className="animate-rise font-display text-[clamp(3.6rem,15vw,5.5rem)] leading-[0.88] tracking-[-0.01em] text-white [animation-delay:150ms] lg:text-[clamp(4.5rem,7.2vw,8rem)]">
+        <h1 className="animate-rise font-display text-[clamp(3.6rem,17vw,5.5rem)] font-light leading-[0.9] tracking-[-0.02em] text-white [animation-delay:150ms] lg:text-[clamp(4.5rem,7.2vw,8rem)]">
           Francisco
           <br />
           <span className="italic">Beron</span>
@@ -187,7 +187,7 @@ function Section({
       </div>
       <h2
         id={`${id}-title`}
-        className="mb-10 font-display text-[3.2rem] leading-none tracking-[-0.01em] text-foreground sm:text-[4rem] lg:text-[4.5rem]"
+        className="mb-10 font-display text-[2.75rem] font-light leading-[1.02] tracking-[-0.015em] text-foreground sm:text-[3.5rem] lg:text-[3.9rem]"
       >
         {title} <span className="italic text-foreground/60">{emphasis}</span>
       </h2>
