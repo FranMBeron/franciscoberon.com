@@ -4,186 +4,108 @@ import matter from "gray-matter"
 import { remark } from "remark"
 import html from "remark-html"
 
-const BLOGS_PATH = path.join(process.cwd(), "content/blogs")
+/**
+ * Articles live in `content/articles/*.md(x)` and are read at build time.
+ * Frontmatter: `title`, `date` (YYYY-MM-DD), `excerpt`, optional `cover`
+ * (a path under /public, e.g. "/articles/my-cover.jpg", or an absolute URL).
+ * `.mdx` files are rendered as plain markdown.
+ */
+const ARTICLES_PATH = path.join(process.cwd(), "content/articles")
+const EXTENSIONS = [".md", ".mdx"]
+const WORDS_PER_MINUTE = 220
 
-export interface BlogPost {
+export interface ArticleMeta {
   slug: string
   title: string
   excerpt: string
+  /** ISO date string (YYYY-MM-DD) */
   date: string
-  author: string
-  category: string
+  cover?: string
+  readingMinutes: number
+}
+
+export interface Article extends ArticleMeta {
   content: string
 }
 
-export interface BlogPostMeta {
-  slug: string
-  title: string
-  excerpt: string
-  date: string
-  author: string
-  category: string
+function articleFiles(): string[] {
+  if (!fs.existsSync(ARTICLES_PATH)) return []
+  return fs
+    .readdirSync(ARTICLES_PATH)
+    .filter((file) => EXTENSIONS.includes(path.extname(file)) && !file.startsWith("."))
 }
 
-function ensureBlogsDirectory() {
-  if (!fs.existsSync(BLOGS_PATH)) {
-    fs.mkdirSync(BLOGS_PATH, { recursive: true })
+function normalizeDate(value: unknown): string {
+  // gray-matter turns unquoted YAML dates into Date objects.
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10)
   }
-}
-
-export function getAllPosts(): BlogPostMeta[] {
-  ensureBlogsDirectory()
-
-  const files = fs.readdirSync(BLOGS_PATH)
-  const posts = files
-    .filter((file) => file.endsWith(".mdx"))
-    .map((file) => {
-      const slug = file.replace(".mdx", "")
-      const filePath = path.join(BLOGS_PATH, file)
-      const fileContent = fs.readFileSync(filePath, "utf-8")
-      const { data } = matter(fileContent)
-
-      return {
-        slug,
-        title: data.title || "",
-        excerpt: data.excerpt || "",
-        date: data.date || "",
-        author: data.author || "",
-        category: data.category || "",
-      }
-    })
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-
-  return posts
-}
-
-export function getPostBySlug(slug: string): BlogPost | null {
-  ensureBlogsDirectory()
-
-  const filePath = path.join(BLOGS_PATH, `${slug}.mdx`)
-
-  if (!fs.existsSync(filePath)) {
-    return null
+  if (typeof value === "string" && value.trim()) {
+    const parsed = new Date(value)
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10)
   }
+  return "1970-01-01"
+}
 
-  const fileContent = fs.readFileSync(filePath, "utf-8")
-  const { data, content } = matter(fileContent)
+function readingMinutes(content: string): number {
+  const words = content.trim().split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.round(words / WORDS_PER_MINUTE))
+}
+
+function parseFile(file: string): Article {
+  const slug = file.slice(0, -path.extname(file).length)
+  const raw = fs.readFileSync(path.join(ARTICLES_PATH, file), "utf-8")
+  const { data, content } = matter(raw)
 
   return {
     slug,
-    title: data.title || "",
-    excerpt: data.excerpt || "",
-    date: data.date || "",
-    author: data.author || "",
-    category: data.category || "",
+    title: typeof data.title === "string" && data.title ? data.title : slug,
+    excerpt: typeof data.excerpt === "string" ? data.excerpt : "",
+    date: normalizeDate(data.date),
+    cover: typeof data.cover === "string" && data.cover ? data.cover : undefined,
+    readingMinutes: readingMinutes(content),
     content,
   }
 }
 
-export interface CreatePostData {
-  title: string
-  excerpt: string
-  category: string
-  content: string
-  author?: string
+export function getAllArticles(): ArticleMeta[] {
+  return articleFiles()
+    .map((file) => {
+      const { content, ...meta } = parseFile(file)
+      return meta
+    })
+    .sort((a, b) => b.date.localeCompare(a.date))
 }
 
-export function createPost(data: CreatePostData): string {
-  ensureBlogsDirectory()
-
-  const slug = data.title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-
-  const date = new Date().toISOString().split("T")[0]
-  const author = data.author || "Francisco Beron"
-
-  const frontmatter = `---
-title: "${data.title}"
-excerpt: "${data.excerpt}"
-date: "${date}"
-author: "${author}"
-category: "${data.category}"
----`
-
-  const fileContent = `${frontmatter}\n\n${data.content}`
-  const filePath = path.join(BLOGS_PATH, `${slug}.mdx`)
-
-  fs.writeFileSync(filePath, fileContent, "utf-8")
-
-  return slug
+export function getArticleBySlug(slug: string): Article | null {
+  const file = articleFiles().find((f) => f.slice(0, -path.extname(f).length) === slug)
+  return file ? parseFile(file) : null
 }
 
-export interface UpdatePostData {
-  title: string
-  excerpt: string
-  category: string
-  content: string
-  date?: string
-  author?: string
+export async function getArticleWithHtml(slug: string) {
+  const article = getArticleBySlug(slug)
+  if (!article) return null
+
+  const processed = await remark().use(html).process(article.content)
+  return { ...article, contentHtml: processed.toString() }
 }
 
-export function updatePost(slug: string, data: UpdatePostData): boolean {
-  ensureBlogsDirectory()
-
-  const filePath = path.join(BLOGS_PATH, `${slug}.mdx`)
-
-  if (!fs.existsSync(filePath)) {
-    return false
+/** Groups articles (already sorted newest first) by year, newest year first. */
+export function groupByYear(articles: ArticleMeta[]): { year: string; articles: ArticleMeta[] }[] {
+  const groups = new Map<string, ArticleMeta[]>()
+  for (const article of articles) {
+    const year = article.date.slice(0, 4)
+    groups.set(year, [...(groups.get(year) ?? []), article])
   }
-
-  const existingContent = fs.readFileSync(filePath, "utf-8")
-  const { data: existingData } = matter(existingContent)
-
-  const date = data.date || existingData.date || new Date().toISOString().split("T")[0]
-  const author = data.author || existingData.author || "Francisco Beron"
-
-  const frontmatter = `---
-title: "${data.title}"
-excerpt: "${data.excerpt}"
-date: "${date}"
-author: "${author}"
-category: "${data.category}"
----`
-
-  const fileContent = `${frontmatter}\n\n${data.content}`
-
-  fs.writeFileSync(filePath, fileContent, "utf-8")
-
-  return true
+  return Array.from(groups, ([year, items]) => ({ year, articles: items }))
 }
 
-export function deletePost(slug: string): boolean {
-  ensureBlogsDirectory()
-
-  const filePath = path.join(BLOGS_PATH, `${slug}.mdx`)
-
-  if (!fs.existsSync(filePath)) {
-    return false
-  }
-
-  fs.unlinkSync(filePath)
-
-  return true
-}
-
-export function postExists(slug: string): boolean {
-  const filePath = path.join(BLOGS_PATH, `${slug}.mdx`)
-  return fs.existsSync(filePath)
-}
-
-export async function getPostWithHtml(slug: string) {
-  const post = getPostBySlug(slug)
-  if (!post) return null
-
-  const processedContent = await remark()
-    .use(html)
-    .process(post.content)
-  const contentHtml = processedContent.toString()
-
-  return {
-    ...post,
-    contentHtml,
-  }
+/** "Dec 6, 2026" — formatted in UTC so build machines don't shift the day. */
+export function formatDate(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  })
 }
