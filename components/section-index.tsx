@@ -12,7 +12,15 @@ export interface IndexItem {
  * Sticky section index with scrollspy (native IntersectionObserver).
  * Desktop: vertical list in the right gutter. Mobile: compact top bar.
  */
-export default function SectionIndex({ items }: { items: IndexItem[] }) {
+export default function SectionIndex({
+  items,
+  heading,
+  ariaLabel,
+}: {
+  items: IndexItem[]
+  heading: string
+  ariaLabel: string
+}) {
   const [active, setActive] = useState(items[0]?.id)
 
   useEffect(() => {
@@ -51,7 +59,7 @@ export default function SectionIndex({ items }: { items: IndexItem[] }) {
 
   return (
     <nav
-      aria-label="Sections"
+      aria-label={ariaLabel}
       className={cn(
         // mobile: full-bleed sticky bar
         "sticky top-0 z-30 -mx-6 min-w-0 border-b border-border bg-background/80 px-6 backdrop-blur-md sm:-mx-10 sm:px-10",
@@ -59,7 +67,7 @@ export default function SectionIndex({ items }: { items: IndexItem[] }) {
         "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:px-0 lg:pt-28 lg:backdrop-blur-none",
       )}
     >
-      <p className="label hidden pb-5 lg:block">On this page</p>
+      <p className="label hidden pb-5 lg:block">{heading}</p>
       <ol className="flex gap-5 overflow-x-auto sm:gap-7 py-3.5 [scrollbar-width:none] lg:flex-col lg:gap-1 lg:overflow-visible lg:py-0">
         {items.map((item, i) => {
           const isActive = item.id === active

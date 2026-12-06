@@ -1,41 +1,58 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
+import type { Metadata } from "next"
+import LangSwitch from "@/components/lang-switch"
 import SectionIndex, { type IndexItem } from "@/components/section-index"
 import SocialLinks from "@/components/social-links"
-import { howIThink, whoIAm } from "@/content/home"
+import { home } from "@/content/home"
+import type { Dictionary } from "@/content/i18n/en"
+import { alternatesFor, getDictionary, localePath, toLocale, type Locale } from "@/lib/i18n"
 import portrait from "@/public/fran-window.jpg"
 
-const sections: IndexItem[] = [
-  { id: "who-i-am", label: "Who I Am" },
-  { id: "how-i-think", label: "How I Think" },
-  { id: "find-me", label: "Find Me" },
-]
+type Props = { params: Promise<{ lang: string }> }
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"]
 
-export default function Home() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lang = toLocale((await params).lang)
+  return {
+    alternates: alternatesFor(lang, "/"),
+    openGraph: { url: localePath(lang, "/") },
+  }
+}
+
+export default async function Home({ params }: Props) {
+  const lang = toLocale((await params).lang)
+  const t = getDictionary(lang)
+  const { whoIAm, howIThink } = home[lang]
+  const sections: IndexItem[] = [
+    { id: "who-i-am", label: t.sections.whoIAm.label },
+    { id: "how-i-think", label: t.sections.howIThink.label },
+    { id: "find-me", label: t.sections.findMe.label },
+  ]
+
   return (
     <>
-      <Cover />
+      <Cover lang={lang} t={t} />
 
       <main className="relative lg:ml-[46vw]">
         <div className="mx-auto grid max-w-[60rem] grid-cols-[minmax(0,1fr)] px-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_9.5rem] lg:gap-x-10 lg:px-12 xl:gap-x-14 xl:px-16">
-          <SectionIndex items={sections} />
+          <SectionIndex items={sections} heading={t.index.heading} ariaLabel={t.index.ariaLabel} />
 
           <div className="lg:col-start-1 lg:row-start-1">
-            <Section id="who-i-am" number={1} title="Who" emphasis="I Am" placeholder={whoIAm.isPlaceholder}>
-              <p className="font-display text-[1.9rem] leading-[1.15] text-foreground sm:text-[2.3rem]">
+            <Section id="who-i-am" number={1} {...t.sections.whoIAm} placeholder={whoIAm.isPlaceholder} t={t}>
+              <p className="max-w-[34rem] text-balance font-display text-[1.9rem] leading-[1.15] text-foreground sm:text-[2.3rem]">
                 {whoIAm.lead}
               </p>
-              <div className="mt-8 space-y-5 text-[1.15rem] leading-[1.7] text-foreground/75">
+              <div className="mt-10 max-w-[36rem] space-y-6 text-[1.15rem] leading-[1.75] text-foreground/75">
                 {whoIAm.paragraphs.map((p) => (
                   <p key={p.slice(0, 24)}>{p}</p>
                 ))}
               </div>
             </Section>
 
-            <Section id="how-i-think" number={2} title="How" emphasis="I Think" placeholder={howIThink.isPlaceholder}>
+            <Section id="how-i-think" number={2} {...t.sections.howIThink} placeholder={howIThink.isPlaceholder} t={t}>
               <p className="text-[1.15rem] italic leading-[1.7] text-muted">{howIThink.intro}</p>
               <ol className="mt-10 space-y-10">
                 {howIThink.principles.map((principle, i) => (
@@ -52,13 +69,13 @@ export default function Home() {
               </ol>
             </Section>
 
-            <Section id="find-me" number={3} title="Find" emphasis="Me">
+            <Section id="find-me" number={3} {...t.sections.findMe} t={t}>
               <p className="mb-10 text-[1.15rem] leading-[1.7] text-foreground/75">
-                The quickest ways to reach me, or to see what I am working on. Longer thoughts end up in{" "}
-                <Link href="/articles" className="link-underline text-accent">
-                  Articles
+                {t.findMe.before}
+                <Link href={localePath(lang, "/articles")} className="link-underline text-accent">
+                  {t.findMe.link}
                 </Link>
-                .
+                {t.findMe.after}
               </p>
               <SocialLinks />
             </Section>
@@ -66,7 +83,7 @@ export default function Home() {
             <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border py-10">
               <span className="label text-faint">© {new Date().getFullYear()} Francisco Beron</span>
               <a href="#top" className="label link-underline text-faint hover:text-muted">
-                Back to top ↑
+                {t.footer.backToTop}
               </a>
             </footer>
           </div>
@@ -76,7 +93,7 @@ export default function Home() {
   )
 }
 
-function Cover() {
+function Cover({ lang, t }: { lang: Locale; t: Dictionary }) {
   return (
     <aside
       id="top"
@@ -84,7 +101,7 @@ function Cover() {
     >
       <Image
         src={portrait}
-        alt="Francisco Beron sitting in an open window above the rooftops"
+        alt={t.cover.portraitAlt}
         fill
         priority
         placeholder="blur"
@@ -116,22 +133,28 @@ function Cover() {
         />
 
         <p className="mt-5 animate-rise text-[1.15rem] leading-snug text-white/85 [animation-delay:400ms] sm:text-xl">
-          Engineering and Polymath.
+          {t.cover.line1}
           <br />
-          <span className="italic text-white/65">Thinking about thinking.</span>
+          <span className="italic text-white/65">{t.cover.line2}</span>
         </p>
 
-        <div className="mt-8 animate-rise [animation-delay:600ms]">
+        <div className="mt-8 flex animate-rise flex-col items-start gap-6 [animation-delay:600ms]">
           <Link
-            href="/articles"
+            href={localePath(lang, "/articles")}
             className="group inline-flex items-center gap-3 border border-white/35 bg-white/[0.04] px-5 py-3 font-mono text-[0.7rem] uppercase tracking-label text-white backdrop-blur-sm transition-colors duration-300 hover:border-white hover:bg-white hover:text-background"
           >
-            Articles
+            {t.cover.articles}
             <ArrowRight
               aria-hidden
               className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
             />
           </Link>
+          <LangSwitch
+            lang={lang}
+            hrefs={{ en: localePath("en", "/"), es: localePath("es", "/") }}
+            label={t.nav.language}
+            tone="cover"
+          />
         </div>
       </div>
     </aside>
@@ -144,6 +167,7 @@ function Section({
   title,
   emphasis,
   placeholder = false,
+  t,
   children,
 }: {
   id: string
@@ -151,6 +175,7 @@ function Section({
   title: string
   emphasis: string
   placeholder?: boolean
+  t: Dictionary
   children: React.ReactNode
 }) {
   return (
@@ -166,10 +191,10 @@ function Section({
         <span aria-hidden className="h-px flex-1 bg-border" />
         {placeholder && (
           <span
-            title="Placeholder copy: replace in content/home.ts"
+            title={t.placeholder.title}
             className="label border border-dashed border-faint/60 px-2 py-0.5 text-[0.6rem] text-faint"
           >
-            Placeholder
+            {t.placeholder.tag}
           </span>
         )}
       </div>

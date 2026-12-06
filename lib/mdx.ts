@@ -3,19 +3,23 @@ import path from "path"
 import matter from "gray-matter"
 import { remark } from "remark"
 import html from "remark-html"
+import { locales, otherLocale, type Locale } from "@/lib/i18n"
 
 /**
- * Articles live in `content/articles/*.md(x)` and are read at build time.
+ * Articles live in `content/articles/<lang>/*.md(x)` and are read at build time.
+ * The same filename in `en/` and `es/` means the two files are translations.
  * Frontmatter: `title`, `date` (YYYY-MM-DD), `excerpt`, optional `cover`
  * (a path under /public, e.g. "/articles/my-cover.jpg", or an absolute URL).
  * `.mdx` files are rendered as plain markdown.
  */
-const ARTICLES_PATH = path.join(process.cwd(), "content/articles")
+const ARTICLES_ROOT = path.join(process.cwd(), "content/articles")
 const EXTENSIONS = [".md", ".mdx"]
 const WORDS_PER_MINUTE = 220
 
 export interface ArticleMeta {
   slug: string
+  /** Language the article is written in. */
+  lang: Locale
   title: string
   excerpt: string
   /** ISO date string (YYYY-MM-DD) */
@@ -28,10 +32,15 @@ export interface Article extends ArticleMeta {
   content: string
 }
 
-function articleFiles(): string[] {
-  if (!fs.existsSync(ARTICLES_PATH)) return []
+function articlesDir(lang: Locale): string {
+  return path.join(ARTICLES_ROOT, lang)
+}
+
+function articleFiles(lang: Locale): string[] {
+  const dir = articlesDir(lang)
+  if (!fs.existsSync(dir)) return []
   return fs
-    .readdirSync(ARTICLES_PATH)
+    .readdirSync(dir)
     .filter((file) => EXTENSIONS.includes(path.extname(file)) && !file.startsWith("."))
 }
 
@@ -52,13 +61,16 @@ function readingMinutes(content: string): number {
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE))
 }
 
-function parseFile(file: string): Article {
-  const slug = file.slice(0, -path.extname(file).length)
-  const raw = fs.readFileSync(path.join(ARTICLES_PATH, file), "utf-8")
+const slugOf = (file: string) => file.slice(0, -path.extname(file).length)
+
+function parseFile(lang: Locale, file: string): Article {
+  const slug = slugOf(file)
+  const raw = fs.readFileSync(path.join(articlesDir(lang), file), "utf-8")
   const { data, content } = matter(raw)
 
   return {
     slug,
+    lang,
     title: typeof data.title === "string" && data.title ? data.title : slug,
     excerpt: typeof data.excerpt === "string" ? data.excerpt : "",
     date: normalizeDate(data.date),
@@ -68,22 +80,39 @@ function parseFile(file: string): Article {
   }
 }
 
-export function getAllArticles(): ArticleMeta[] {
-  return articleFiles()
+/** Articles written in `lang`, newest first. */
+export function getAllArticles(lang: Locale): ArticleMeta[] {
+  return articleFiles(lang)
     .map((file) => {
-      const { content, ...meta } = parseFile(file)
+      const { content, ...meta } = parseFile(lang, file)
       return meta
     })
     .sort((a, b) => b.date.localeCompare(a.date))
 }
 
-export function getArticleBySlug(slug: string): Article | null {
-  const file = articleFiles().find((f) => f.slice(0, -path.extname(f).length) === slug)
-  return file ? parseFile(file) : null
+/**
+ * What the `lang` listing shows: its own articles plus those that only exist
+ * in the other language (their `lang` differs, so the UI can tag them).
+ */
+export function getArticlesForListing(lang: Locale): ArticleMeta[] {
+  const own = getAllArticles(lang)
+  const ownSlugs = new Set(own.map((a) => a.slug))
+  const onlyOther = getAllArticles(otherLocale(lang)).filter((a) => !ownSlugs.has(a.slug))
+  return [...own, ...onlyOther].sort((a, b) => b.date.localeCompare(a.date))
 }
 
-export async function getArticleWithHtml(slug: string) {
-  const article = getArticleBySlug(slug)
+/** Languages in which `slug` exists. */
+export function getArticleLocales(slug: string): Locale[] {
+  return locales.filter((lang) => articleFiles(lang).some((f) => slugOf(f) === slug))
+}
+
+export function getArticleBySlug(lang: Locale, slug: string): Article | null {
+  const file = articleFiles(lang).find((f) => slugOf(f) === slug)
+  return file ? parseFile(lang, file) : null
+}
+
+export async function getArticleWithHtml(lang: Locale, slug: string) {
+  const article = getArticleBySlug(lang, slug)
   if (!article) return null
 
   const processed = await remark().use(html).process(article.content)
@@ -98,14 +127,4 @@ export function groupByYear(articles: ArticleMeta[]): { year: string; articles: 
     groups.set(year, [...(groups.get(year) ?? []), article])
   }
   return Array.from(groups, ([year, items]) => ({ year, articles: items }))
-}
-
-/** "Dec 6, 2026" — formatted in UTC so build machines don't shift the day. */
-export function formatDate(isoDate: string): string {
-  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  })
 }

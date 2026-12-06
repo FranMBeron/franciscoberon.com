@@ -6,27 +6,30 @@ import { ArrowLeft } from "lucide-react"
 import { ArticleMetaLine } from "@/components/article-card"
 import SiteFooter from "@/components/site-footer"
 import SiteHeader from "@/components/site-header"
-import { getAllArticles, getArticleBySlug, getArticleWithHtml } from "@/lib/mdx"
+import { alternatesFor, getDictionary, localePath, otherLocale, toLocale, type Locale } from "@/lib/i18n"
+import { getAllArticles, getArticleBySlug, getArticleLocales, getArticleWithHtml } from "@/lib/mdx"
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ lang: string; slug: string }> }
 
 // Only the articles that exist at build time; anything else is a 404.
 export const dynamicParams = false
 
-export function generateStaticParams() {
-  return getAllArticles().map(({ slug }) => ({ slug }))
+export async function generateStaticParams({ params }: { params: { lang: string } }) {
+  return getAllArticles(toLocale(params.lang)).map(({ slug }) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params
-  const article = getArticleBySlug(slug)
-  if (!article) return { title: "Article not found" }
+  const { lang: rawLang, slug } = await params
+  const lang = toLocale(rawLang)
+  const article = getArticleBySlug(lang, slug)
+  if (!article) return { title: getDictionary(lang).meta.articleNotFound }
 
   return {
     title: article.title,
     description: article.excerpt || undefined,
-    alternates: { canonical: `/articles/${slug}` },
+    alternates: alternatesFor(lang, `/articles/${slug}`, getArticleLocales(slug)),
     openGraph: {
+      url: localePath(lang, `/articles/${slug}`),
       type: "article",
       title: article.title,
       description: article.excerpt || undefined,
@@ -37,21 +40,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ArticlePage({ params }: Props) {
-  const { slug } = await params
-  const article = await getArticleWithHtml(slug)
+  const { lang: rawLang, slug } = await params
+  const lang = toLocale(rawLang)
+  const article = await getArticleWithHtml(lang, slug)
   if (!article) notFound()
+
+  const t = getDictionary(lang)
+  const other = otherLocale(lang)
+  // The selector goes to the translation when there is one, else to the other-language list.
+  const otherHref = getArticleLocales(slug).includes(other)
+    ? localePath(other, `/articles/${slug}`)
+    : localePath(other, "/articles")
+  const hrefs = { [lang]: localePath(lang, `/articles/${slug}`), [other]: otherHref } as Record<Locale, string>
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader lang={lang} hrefs={hrefs} />
       <main className="mx-auto max-w-5xl px-6 sm:px-10">
         <article className="mx-auto max-w-[42rem] pt-12 sm:pt-20">
           <Link
-            href="/articles"
+            href={localePath(lang, "/articles")}
             className="label group inline-flex items-center gap-2 text-faint transition-colors hover:text-muted"
           >
             <ArrowLeft aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-            All articles
+            {t.articles.allArticles}
           </Link>
 
           <header className="mt-10 border-b border-border pb-10">
@@ -64,7 +76,7 @@ export default async function ArticlePage({ params }: Props) {
               </p>
             )}
             <div className="mt-8">
-              <ArticleMetaLine article={article} />
+              <ArticleMetaLine article={article} lang={lang} />
             </div>
           </header>
 
@@ -84,7 +96,7 @@ export default async function ArticlePage({ params }: Props) {
           />
         </article>
       </main>
-      <SiteFooter />
+      <SiteFooter lang={lang} />
     </>
   )
 }
