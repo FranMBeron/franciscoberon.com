@@ -26,7 +26,6 @@ const es: Dictionary = {
     findMe: { label: "Dónde encontrarme", title: "Dónde", emphasis: "encontrarme" },
   },
   index: { heading: "En esta página", ariaLabel: "Secciones" },
-  placeholder: { tag: "Borrador", title: "Texto provisorio: reemplazar en content/home.ts" },
   findMe: {
     before: "Las formas más rápidas de contactarme o de ver en qué estoy trabajando. Las ideas más largas terminan en ",
     link: "Artículos",

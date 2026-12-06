@@ -24,7 +24,6 @@ const en = {
     findMe: { label: "Find Me", title: "Find", emphasis: "Me" },
   },
   index: { heading: "On this page", ariaLabel: "Sections" },
-  placeholder: { tag: "Placeholder", title: "Placeholder copy: replace in content/home.ts" },
   findMe: {
     before: "The quickest ways to reach me, or to see what I am working on. Longer thoughts end up in ",
     link: "Articles",

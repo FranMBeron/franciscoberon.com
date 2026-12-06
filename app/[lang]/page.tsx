@@ -12,8 +12,6 @@ import portrait from "@/public/fran-window.jpg"
 
 type Props = { params: Promise<{ lang: string }> }
 
-const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"]
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = toLocale((await params).lang)
   return {
@@ -41,7 +39,7 @@ export default async function Home({ params }: Props) {
           <SectionIndex items={sections} heading={t.index.heading} ariaLabel={t.index.ariaLabel} />
 
           <div className="lg:col-start-1 lg:row-start-1">
-            <Section id="who-i-am" number={1} {...t.sections.whoIAm} placeholder={whoIAm.isPlaceholder} t={t}>
+            <Section id="who-i-am" number={1} {...t.sections.whoIAm}>
               <div className="max-w-[36rem] space-y-6 text-[1.15rem] leading-[1.75] text-foreground/75">
                 {whoIAm.paragraphs.map((p) => (
                   <p key={p.slice(0, 24)}>{p}</p>
@@ -49,24 +47,15 @@ export default async function Home({ params }: Props) {
               </div>
             </Section>
 
-            <Section id="how-i-think" number={2} {...t.sections.howIThink} placeholder={howIThink.isPlaceholder} t={t}>
-              <p className="text-[1.15rem] italic leading-[1.7] text-muted">{howIThink.intro}</p>
-              <ol className="mt-10 space-y-10">
-                {howIThink.principles.map((principle, i) => (
-                  <li key={principle.title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4">
-                    <span className="pt-1.5 font-display text-xl italic text-accent">{ROMAN[i]}.</span>
-                    <div>
-                      <h3 className="font-display text-[1.6rem] leading-tight text-foreground">
-                        {principle.title}
-                      </h3>
-                      <p className="mt-2.5 text-[1.08rem] leading-[1.7] text-foreground/70">{principle.body}</p>
-                    </div>
-                  </li>
+            <Section id="how-i-think" number={2} {...t.sections.howIThink}>
+              <div className="max-w-[36rem] space-y-6 text-[1.15rem] leading-[1.75] text-foreground/75">
+                {howIThink.paragraphs.map((p) => (
+                  <p key={p.slice(0, 24)}>{p}</p>
                 ))}
-              </ol>
+              </div>
             </Section>
 
-            <Section id="find-me" number={3} {...t.sections.findMe} t={t}>
+            <Section id="find-me" number={3} {...t.sections.findMe}>
               <p className="mb-10 text-[1.15rem] leading-[1.7] text-foreground/75">
                 {t.findMe.before}
                 <Link href={localePath(lang, "/articles")} className="link-underline text-accent">
@@ -163,16 +152,12 @@ function Section({
   number,
   title,
   emphasis,
-  placeholder = false,
-  t,
   children,
 }: {
   id: string
   number: number
   title: string
   emphasis: string
-  placeholder?: boolean
-  t: Dictionary
   children: React.ReactNode
 }) {
   return (
@@ -186,14 +171,6 @@ function Section({
           {String(number).padStart(2, "0")}
         </span>
         <span aria-hidden className="h-px flex-1 bg-border" />
-        {placeholder && (
-          <span
-            title={t.placeholder.title}
-            className="label border border-dashed border-faint/60 px-2 py-0.5 text-[0.6rem] text-faint"
-          >
-            {t.placeholder.tag}
-          </span>
-        )}
       </div>
       <h2
         id={`${id}-title`}
