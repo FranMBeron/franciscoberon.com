@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { IBM_Plex_Mono, Instrument_Serif, Newsreader } from "next/font/google"
 import { getDictionary, locales, toLocale } from "@/lib/i18n"
+import { shareImage, siteOpenGraph } from "@/lib/share"
 import "../globals.css"
 
 const display = Instrument_Serif({
@@ -33,7 +34,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const t = getDictionary(toLocale((await params).lang))
+  const lang = toLocale((await params).lang)
+  const t = getDictionary(lang)
 
   return {
     metadataBase: new URL("https://franciscoberon.com"),
@@ -42,13 +44,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       template: "%s · Francisco Beron",
     },
     description: t.meta.siteDescription,
-    openGraph: {
+    openGraph: siteOpenGraph(lang),
+    twitter: {
+      card: "summary_large_image",
       title: "Francisco Beron",
       description: t.meta.ogDescription,
-      siteName: "Francisco Beron",
-      locale: t.ogLocale,
-      images: [{ url: "/fran-window.jpg", width: 1200, height: 1600 }],
-      type: "website",
+      images: [shareImage],
+    },
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/icon.svg", type: "image/svg+xml" },
+        { url: "/icon-32.png", type: "image/png", sizes: "32x32" },
+      ],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
     },
   }
 }

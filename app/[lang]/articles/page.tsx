@@ -4,6 +4,7 @@ import SiteFooter from "@/components/site-footer"
 import SiteHeader from "@/components/site-header"
 import type { Dictionary } from "@/content/i18n/en"
 import { alternatesFor, getDictionary, localePath, toLocale, type Locale } from "@/lib/i18n"
+import { siteOpenGraph } from "@/lib/share"
 import { getArticlesForListing, groupByYear } from "@/lib/mdx"
 
 type Props = { params: Promise<{ lang: string }> }
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t.meta.articlesTitle,
     description: t.meta.articlesDescription,
     alternates: alternatesFor(lang, "/articles"),
-    openGraph: { url: localePath(lang, "/articles") },
+    openGraph: { ...siteOpenGraph(lang), url: localePath(lang, "/articles") },
   }
 }
 

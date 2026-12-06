@@ -8,6 +8,7 @@ import SocialLinks from "@/components/social-links"
 import { home } from "@/content/home"
 import type { Dictionary } from "@/content/i18n/en"
 import { alternatesFor, getDictionary, localePath, toLocale, type Locale } from "@/lib/i18n"
+import { siteOpenGraph } from "@/lib/share"
 import portrait from "@/public/fran-window.jpg"
 
 type Props = { params: Promise<{ lang: string }> }
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = toLocale((await params).lang)
   return {
     alternates: alternatesFor(lang, "/"),
-    openGraph: { url: localePath(lang, "/") },
+    openGraph: { ...siteOpenGraph(lang), url: localePath(lang, "/") },
   }
 }
 

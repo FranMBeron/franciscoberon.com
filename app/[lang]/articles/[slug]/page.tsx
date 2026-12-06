@@ -8,6 +8,7 @@ import SiteFooter from "@/components/site-footer"
 import SiteHeader from "@/components/site-header"
 import { alternatesFor, getDictionary, localePath, otherLocale, toLocale, type Locale } from "@/lib/i18n"
 import { getAllArticles, getArticleBySlug, getArticleLocales, getArticleWithHtml } from "@/lib/mdx"
+import { shareImage, siteOpenGraph } from "@/lib/share"
 
 type Props = { params: Promise<{ lang: string; slug: string }> }
 
@@ -29,12 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: article.excerpt || undefined,
     alternates: alternatesFor(lang, `/articles/${slug}`, getArticleLocales(slug)),
     openGraph: {
+      ...siteOpenGraph(lang),
       url: localePath(lang, `/articles/${slug}`),
       type: "article",
       title: article.title,
       description: article.excerpt || undefined,
       publishedTime: article.date,
-      images: article.cover ? [{ url: article.cover }] : undefined,
+      images: article.cover ? [{ url: article.cover }] : [shareImage],
     },
   }
 }
