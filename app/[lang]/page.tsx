@@ -42,10 +42,7 @@ export default async function Home({ params }: Props) {
 
           <div className="lg:col-start-1 lg:row-start-1">
             <Section id="who-i-am" number={1} {...t.sections.whoIAm} placeholder={whoIAm.isPlaceholder} t={t}>
-              <p className="max-w-[34rem] text-balance font-display text-[1.9rem] leading-[1.15] text-foreground sm:text-[2.3rem]">
-                {whoIAm.lead}
-              </p>
-              <div className="mt-10 max-w-[36rem] space-y-6 text-[1.15rem] leading-[1.75] text-foreground/75">
+              <div className="max-w-[36rem] space-y-6 text-[1.15rem] leading-[1.75] text-foreground/75">
                 {whoIAm.paragraphs.map((p) => (
                   <p key={p.slice(0, 24)}>{p}</p>
                 ))}

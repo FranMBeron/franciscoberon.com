@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n"
  */
 
 interface HomeCopy {
-  whoIAm: { isPlaceholder: boolean; lead: string; paragraphs: string[] }
+  whoIAm: { isPlaceholder: boolean; paragraphs: string[] }
   howIThink: { isPlaceholder: boolean; intro: string; principles: { title: string; body: string }[] }
 }
 
@@ -17,8 +17,8 @@ export const home: Record<Locale, HomeCopy> = {
   en: {
     whoIAm: {
       isPlaceholder: false,
-      lead: "It’s a strange question to answer for someone who identifies with ambiguity and a wide range of interests.",
       paragraphs: [
+        "It’s a strange question to answer for someone who identifies with ambiguity and a wide range of interests.",
         "I was born and raised in Argentina, thinking about the world and watching more TV shows than I’d like to admit. In my early twenties I had the chance to see many places, near and far, and to live in some of them: I spent time in Copenhagen and Mar del Plata, and today I live in Buenos Aires.",
         "My relationship with technology and engineering goes back as far as I can remember, and it eventually led me to work in it. Two years ago I decided to pursue a career that brings me closer to working at the frontier of creation and knowledge.",
         "Maybe it’s my relationship with fiction, my love of travel and taking risks, or perhaps my Mediterranean ancestry, but my nerdy side lives alongside a strong pull toward history, philosophy, music and film. I like thinking about things without an ultimate practical purpose, and thinking about the very idea of thinking (metacognition, as some call it).",
@@ -51,8 +51,8 @@ export const home: Record<Locale, HomeCopy> = {
   es: {
     whoIAm: {
       isPlaceholder: false,
-      lead: "Es una pregunta bastante particular para alguien que se identifica con la ambigüedad y con una amplia variedad de intereses.",
       paragraphs: [
+        "Es una pregunta bastante particular para alguien que se identifica con la ambigüedad y con una amplia variedad de intereses.",
         "Nací y crecí en Argentina, pensando en el mundo y mirando más series de las que me gustaría admitir. A principios de mis veintes tuve la oportunidad de conocer muchos lugares, cercanos y lejanos, y de vivir en algunos de ellos: pasé por Copenhague y Mar del Plata, y hoy vivo en Buenos Aires.",
         "Mi relación con la tecnología y la ingeniería viene desde que tengo uso de razón, y terminó llevándome a trabajar de esto. Hace dos años decidí perseguir una carrera que me acerque a trabajar en la frontera de la creación y el conocimiento.",
         "Supongo que por mi relación con la ficción, el gusto por viajar y tomar riesgos, y quizás la ascendencia mediterránea, mi lado nerd convive con una fuerte atracción por la historia, la filosofía, la música y el cine. Me gusta pensar las cosas sin un fin utilitario, y pensar sobre la idea misma de pensar (metacognición, le dicen).",
