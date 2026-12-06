@@ -62,6 +62,22 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+  /* Feather the cover photo into its blurred fill: bottom on mobile, sides + bottom on desktop. */
+  .cover-photo {
+    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+    mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .cover-photo {
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+        linear-gradient(to bottom, #000 80%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+        linear-gradient(to bottom, #000 80%, transparent);
+      mask-composite: intersect;
+    }
+  }
+
   .label {
     @apply font-mono text-[0.68rem] uppercase tracking-label text-muted;
   }

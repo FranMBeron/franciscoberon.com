@@ -85,15 +85,27 @@ function Cover({ lang, t }: { lang: Locale; t: Dictionary }) {
       id="top"
       className="relative h-[82svh] min-h-[540px] overflow-hidden bg-surface lg:fixed lg:inset-y-0 lg:left-0 lg:h-auto lg:min-h-0 lg:w-[46vw]"
     >
-      <Image
-        src={portrait}
-        alt={t.cover.portraitAlt}
-        fill
-        priority
-        placeholder="blur"
-        sizes="(min-width: 1024px) 46vw, 100vw"
-        className="animate-slow-zoom object-cover object-[30%_22%] lg:object-[34%_center]"
+      {/* Soft fill behind the photo: the tiny blur placeholder, stretched and darkened.
+          Lets the photo sit slightly smaller (more of the scene) with no empty bars. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 scale-110 bg-cover bg-center blur-2xl brightness-[0.55]"
+        style={{ backgroundImage: `url(${portrait.blurDataURL})` }}
       />
+
+      {/* The photo shown at ~87% of the panel height, top-anchored, edges feathered into the fill.
+          The bottom edge sits under the text gradient. */}
+      <div className="cover-photo absolute inset-x-0 top-0 h-[87%] lg:left-1/2 lg:right-auto lg:aspect-[3/4] lg:-translate-x-1/2">
+        <Image
+          src={portrait}
+          alt={t.cover.portraitAlt}
+          fill
+          priority
+          placeholder="blur"
+          sizes="(min-width: 1024px) 46vw, 100vw"
+          className="animate-slow-zoom object-cover object-[30%_center] lg:object-center"
+        />
+      </div>
 
       {/* Tone the bright photo down and melt it into the page */}
       <div aria-hidden className="absolute inset-0 bg-[#0d0f12]/15" />
